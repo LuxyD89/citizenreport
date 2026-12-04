@@ -65,7 +65,12 @@ $("go").onclick=async()=>{
  const nearby=R.filter(r=>km(r.lat,r.lng,ll.lat,ll.lng)<.2).slice(0,8).map(r=>({id:r.id,text:r.text,category:r.cat}));
  $("go").disabled=true;$("out").innerHTML="<p>Анализируем…</p>";
  try{const o=await (await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,photo,nearby})})).json();
-  const dup=o.duplicate_of?R.find(r=>r.id===o.duplicate_of):null;
+   if(o.photo_matches_text===false){
+   $("out").innerHTML=`<div class="res" style="border-color:var(--hot)"><span class="tag crit">Заявление не принято</span>
+   <p><b>Оценка срочности:</b> 0/5</p>
+   <p><b>Причина:</b> фото не соответствует описанию. На снимке: ${o.photo_description||"не относится к проблеме"}.</p>
+   <p>Приложите фото, на котором видна заявленная проблема, и отправьте обращение снова.</p></div>`;
+   $("go").disabled=false;return;} const dup=o.duplicate_of?R.find(r=>r.id===o.duplicate_of):null;
   R.push({id:"R"+Date.now(),cat:o.category,text,lat:ll.lat,lng:ll.lng,urg:o.urgency,dist:"Новое",days:0,dep:o.department});draw();
   const m=L.circleMarker(ll,{radius:9,color:"#c8372d",fillOpacity:.8}).addTo(map);m.getElement()?.classList.add("pulse");
   $("out").innerHTML=`<div class="res"><span class="tag ${["high","critical"].includes(o.criticality)?"crit":""}">${CN[o.category]}</span> срочность ${o.urgency}/5, ${o.criticality}
