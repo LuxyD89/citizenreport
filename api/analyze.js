@@ -194,5 +194,6 @@ module.exports = async (req, res) => {
       last += e.message + " || ";
     }
   }
+  console.error("ANALYZE_FALLBACK:", last);
   res.status(200).json(fallback(text, last || "ключи не заданы"));
 };
