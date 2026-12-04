@@ -20,7 +20,7 @@ const DEP = {
   ecology: "Экология",
 };
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"];
+const MODELS = ["gemini-3.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"];
 const GROQ_VISION = ["meta-llama/llama-4-scout-17b-16e-instruct"];
 const GROQ_TEXT = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
 
