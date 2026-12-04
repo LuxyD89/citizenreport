@@ -1,6 +1,7 @@
-// POST /api/auth { iin, password } -> { token, user }
-const { USERS, sign, body } = require("./_lib");
+// POST /api/auth { iin, password } -> { token, user }. Роль определяется аккаунтом; порталы проверяют роль у себя.
+const { USERS, sign, body, cors } = require("./_lib");
 module.exports = (req, res) => {
+  if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "Метод не поддерживается" });
   const { iin, password } = body(req);
   if (!/^\d{12}$/.test(String(iin || ""))) return res.status(400).json({ error: "ИИН должен состоять ровно из 12 цифр" });
