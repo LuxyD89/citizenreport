@@ -13,6 +13,11 @@ module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
       let l = await db.all();
+      // ?map=1 — анонимные точки (без ИИН, текста и фото) для подсчёта плотности обращений на карте
+      if (req.query && req.query.map) {
+        const points = l.map(({ id, lat, lng, cat, status, ts }) => ({ id, lat, lng, cat, status, ts }));
+        return res.status(200).json({ points, persistent: db.persistent });
+      }
       if (!d) l = l.filter((r) => r.iin === u.iin);
       return res.status(200).json({ reports: l.sort((a, b) => b.ts - a.ts), persistent: db.persistent });
     }
