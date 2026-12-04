@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f6b66">
-<title>CitizenReport Triage — Кызылорда</title>
+<title>CitizenReport — Кызылорда · служба 109</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 /* Тема до первой отрисовки: Telegram -> системная */
 (function(){try{var t=window.Telegram&&Telegram.WebApp,d=t&&t.initData?t.colorScheme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}})();
+/* Если порталы живут в разных проектах, задайте адрес общего бэкенда: window.API_BASE="https://api.109-kyzylorda.kz" */
+window.API_BASE=window.API_BASE||"";
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -200,11 +202,10 @@ body.tg-app #lf h2{font-size:18px}
 </style>
 </head>
 <body>
-
 <!-- ВХОД -->
 <div id="login">
  <form id="lf" novalidate>
-  <div class="top"><div class="logo">CR</div><div><h2>Вход в CitizenReport</h2><small>Кызылорда · портал обращений жителей</small></div></div>
+  <div class="top"><div class="logo">CR</div><div><h2>Вход в CitizenReport</h2><small>Кызылорда · портал обращений жителей · служба 109</small></div></div>
   <div class="warn" style="margin-top:14px"><span class="wi">⚠️</span><div><b>Вход привязан к вашему ИИН.</b> За заведомо ложные и фейковые обращения предусмотрена ответственность: при подтверждении нарушения возможны онлайн-штраф и передача данных в уполномоченные органы — в рамках правил сервиса и законодательства Республики Казахстан.</div></div>
   <label for="iin">ИИН</label>
   <input id="iin" inputmode="numeric" maxlength="12" autocomplete="username" placeholder="12 цифр">
@@ -213,75 +214,47 @@ body.tg-app #lf h2{font-size:18px}
   <input id="pw" type="password" autocomplete="current-password">
   <div id="le" class="err" role="alert"></div>
   <button class="btn" id="lgo">Войти</button>
-  <p style="margin:16px 0 8px"><small>Демо-аккаунты для жюри (подставят ИИН и пароль):</small></p>
-  <div class="demo"><button type="button" data-i="040512500123" data-p="resident123">Житель</button><button type="button" data-i="880915300456" data-p="dispatch123">Диспетчер</button></div>
+  <p style="margin:16px 0 8px"><small>Демо-аккаунт для жюри (подставит ИИН и пароль):</small></p>
+  <div class="demo"><button type="button" data-i="040512500123" data-p="resident123">Житель</button></div>
+  <p style="margin:14px 0 0"><small>Вы сотрудник службы 109? <a href="/dispatcher" id="dlink">Открыть пульт диспетчера</a></small></p>
  </form>
 </div>
 
 <header>
  <div class="logo">CR</div>
- <div class="brand"><b>CitizenReport Triage</b><small>Кызылорда · мониторинг обращений в реальном времени</small></div>
- <div class="hr"><button id="bell" class="sm hide" title="Обновления по вашим заявкам">🔔 <span id="bn">0</span></button><span id="who"></span><button id="out" class="sm">Выйти</button></div>
+ <div class="brand"><b>CitizenReport</b><small>Кызылорда · обращения жителей · служба 109</small></div>
+ <div class="hr"><button id="bell" class="sm" title="Обновления по вашим заявкам">🔔 <span id="bn">0</span></button><span id="who"></span><button id="out" class="sm">Выйти</button></div>
 </header>
 
 <main>
- <div class="mapwrap">
-  <div id="map"></div>
-  <div class="legend" id="legend"></div>
- </div>
-
+ <div class="mapwrap"><div id="map"></div><div class="legend" id="legend"></div></div>
  <aside>
-  <!-- ЖИТЕЛЬ -->
-  <section id="pR" class="hide">
+  <section id="pR">
    <div class="tabs"><button id="tNew" class="on" type="button">Новое обращение</button><button id="tMine" type="button">Мои обращения<span class="cnt" id="mc">0</span></button></div>
-
    <div id="paneNew">
     <div class="warn"><span class="wi">⚠️</span><div>Обращение привязывается к вашему ИИН. Заведомо ложные вызовы влекут ответственность: при подтверждении — онлайн-штраф и передача данных в уполномоченные органы.</div></div>
     <div class="card">
      <h3>Новое обращение</h3>
-     <small>Важность рассчитывается автоматически: по тексту, фото и числу обращений рядом.</small>
-
+     <small>ИИ сам определит категорию, срочность и службу. Решение подтверждает диспетчер 109.</small>
      <label for="pt">Проблема <span class="rq">*</span></label>
      <input id="pt" maxlength="100" autocomplete="off" placeholder="Не горит фонарь · Прорыв трубы · Яма на дороге">
      <div class="ft"><span id="ptE" style="color:var(--hot)"></span><span id="ptC">0/100</span></div>
-
      <label for="pd">Описание проблемы</label>
      <textarea id="pd" rows="4" maxlength="800" placeholder="Ориентир, сколько длится, чем опасно. Можно на русском или казахском."></textarea>
      <div class="ft"><span></span><span id="pdC">0/800</span></div>
-
      <label>Фото <span class="rq">*</span> <small style="font-weight:400">минимум 1</small></label>
      <input type="file" id="ph" accept="image/*" hidden>
      <button type="button" class="drop" id="phAdd"><span class="ico">📷</span><b>Добавить фото</b><small>Сфотографируйте проблему или выберите снимок</small></button>
      <div class="pv hide" id="phPv"><img id="phImg" alt="Предпросмотр фото"><div class="pvb"><div class="pvn" id="phName"></div><div class="row"><button type="button" class="sm" id="phRe">Заменить</button><button type="button" class="sm dng" id="phRm">Удалить</button></div></div></div>
-
      <label class="chk" for="em"><input type="checkbox" id="em"><span><b>Экстренный случай / нет возможности сфотографировать</b><small>Например: открытый люк, авария, сильный дым. Обращение уйдёт без фото с пометкой.</small></span></label>
-
      <label>Место на карте <span class="rq">*</span></label>
      <div class="pinrow"><div class="pinfo" id="pinfo">Нажмите на карту, чтобы поставить точку</div><button type="button" class="sm" id="loc">📍 Где я</button></div>
-
      <button class="btn" id="go" type="button">Отправить обращение</button>
      <div id="fe" class="err" role="alert"></div>
      <div id="res"></div>
     </div>
    </div>
-
    <div id="paneMine" class="hide"><div id="mine"></div></div>
-  </section>
-
-  <!-- ДИСПЕТЧЕР -->
-  <section id="pD" class="hide">
-   <div class="kpi" id="kpi"></div>
-   <div class="card">
-    <h3>Фильтры</h3>
-    <label for="q" style="margin-top:10px">Поиск</label>
-    <input id="q" placeholder="Текст, ID, ИИН или ведомство">
-    <div class="g2"><div><label for="fs">Статус</label><select id="fs"></select></div><div><label for="fc">Категория</label><select id="fc"></select></div></div>
-    <div class="g2"><div><label for="fk">Критичность</label><select id="fk"></select></div><div><label for="fl">Зона на карте</label><select id="fl"></select></div></div>
-    <label for="so">Сортировка</label><select id="so"></select>
-    <div class="g2"><button class="btn" id="csv" type="button">Экспорт CSV</button><button class="btn red" id="clr" type="button">Сбросить карту</button></div>
-   </div>
-   <p><small id="cnt"></small></p>
-   <div id="list"></div>
   </section>
  </aside>
 </main>
@@ -289,26 +262,21 @@ body.tg-app #lf h2{font-size:18px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-/*PURE-START*/
-/* ---- чистая логика (без DOM): радиус, шкала цветов, кластеры, автоважность ---- */
-const RADIUS=700; // метров: «рядом» = в этом радиусе
-const DONE=["Решено","Отклонено"], active=r=>!DONE.includes(r.status);
+/* Портал жителя + смартфонный экран при запуске из Telegram Mini App. Бэкенд общий с пультом диспетчера. */
+if(/^(dispatch|dispatcher|d)\./i.test(location.hostname)&&!location.search.includes("citizen"))location.replace("/dispatcher");
+const API=(window.API_BASE||new URLSearchParams(location.search).get("api")||"").replace(/\/$/,"");
+const RADIUS=700; // м: «рядом» для подсветки плотности на карте
 const LV=[
- {k:"blue",  name:"Низкий",      range:"1–2",  fill:"#3b82f6", ring:"#1d4ed8", rad:8},
- {k:"yellow",name:"Повышенный",  range:"3–4",  fill:"#eab308", ring:"#ca8a04", rad:10},
- {k:"red",   name:"Высокий",     range:"5–10", fill:"#ef4444", ring:"#b91c1c", rad:12},
- {k:"black", name:"Критический", range:"10+",  fill:"#18181b", ring:"#09090b", rad:14}
-];
-const lvIdx=n=>n>10?3:n>=5?2:n>=3?1:0;   // 10 -> красный, с 11 -> чёрный
-const lvl=n=>LV[lvIdx(n)];
+ {k:"blue",name:"Низкий",range:"1–2",fill:"#3b82f6",ring:"#1d4ed8",rad:8},
+ {k:"yellow",name:"Повышенный",range:"3–4",fill:"#eab308",ring:"#ca8a04",rad:10},
+ {k:"red",name:"Высокий",range:"5–10",fill:"#ef4444",ring:"#b91c1c",rad:12},
+ {k:"black",name:"Критический",range:"10+",fill:"#18181b",ring:"#09090b",rad:14}];
+const lvIdx=n=>n>10?3:n>=5?2:n>=3?1:0,lvl=n=>LV[lvIdx(n)];
+const DONE=["Устранено","Отклонено"],active=r=>!DONE.includes(r.status);
 function dist(a,b){const k=Math.PI/180;return Math.hypot((b.lat-a.lat)*111320,(b.lng-a.lng)*111320*Math.cos(a.lat*k))}
-/* число активных обращений в радиусе RADIUS (включая саму точку) для каждой точки */
-function counts(arr){const act=arr.filter(active),m={};
- act.forEach(a=>{let n=0;for(const b of act){if(Math.abs(a.lat-b.lat)>.0075)continue;if(dist(a,b)<=RADIUS)n++}m[a.id]=n});return m}
-/* зоны для подсветки: жадно от самых плотных точек, только от 3 обращений */
+function counts(arr){const act=arr.filter(active),m={};act.forEach(a=>{let n=0;for(const b of act){if(Math.abs(a.lat-b.lat)>.0075)continue;if(dist(a,b)<=RADIUS)n+=b.w||1}m[a.id]=n});return m}
 function zones(arr,cnt){const act=arr.filter(active).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)),used=new Set(),z=[];
  act.forEach(c=>{if(used.has(c.id)||(cnt[c.id]||0)<3)return;z.push(c);act.forEach(o=>{if(dist(c,o)<=RADIUS)used.add(o.id)})});return z}
-/* «Проблема: …\nОписание: …\nПометка: ЭКСТРЕННЫЙ…» -> части; старые заявки без префиксов тоже читаются */
 function parse(t){const o={title:"",desc:"",emerg:false};let cur=null;
  String(t||"").split("\n").forEach(l=>{let m;
   if((m=l.match(/^Проблема:\s*(.*)$/))){o.title=m[1];cur="title"}
@@ -316,64 +284,37 @@ function parse(t){const o={title:"",desc:"",emerg:false};let cur=null;
   else if(/^Пометка:\s*ЭКСТРЕННЫЙ/.test(l)){o.emerg=true;cur=null}
   else if(cur)o[cur]+=(o[cur]?"\n":"")+l});
  if(!o.title&&!o.desc)o.title=String(t||"");return o}
-/* автоматическая важность: ответ ИИ + нижняя граница по плотности и экстренности */
-const RANK={low:0,medium:1,high:2,critical:3},CRK=["low","medium","high","critical"],UVAL=[2,3,4,5];
-function autoImportance(o,n,emerg){
- const base=RANK[o.criticality]!==undefined?RANK[o.criticality]:1,why=[];
- let rk=base,u=Math.min(5,Math.max(1,Math.round(+o.urgency)||3));
- const byZone=[-1,1,2,3][lvIdx(n)];
- if(byZone>rk){rk=byZone;why.push("рядом уже "+n+" "+(n===1?"обращение":"обращений")+" (радиус "+RADIUS+" м)")}
- if(emerg&&rk<2){rk=2;why.push("отмечен экстренный случай")}
- if(rk!==base)u=UVAL[rk];
- return{crit:CRK[rk],urg:u,boosted:rk!==base,why}}
 function iinOk(v){if(!/^\d{12}$/.test(v))return"ИИН должен состоять ровно из 12 цифр";
- const mm=+v.slice(2,4),dd=+v.slice(4,6);
- if(mm<1||mm>12||dd<1||dd>31)return"Проверьте ИИН: первые 6 цифр — дата рождения (ГГММДД)";return""}
-/*PURE-END*/
+ const mm=+v.slice(2,4),dd=+v.slice(4,6);if(mm<1||mm>12||dd<1||dd>31)return"Проверьте ИИН: первые 6 цифр — дата рождения (ГГММДД)";return""}
 
-const CN={roads:"Дороги",utilities:"ЖКХ",lighting:"Освещение",waste:"Мусор",improvement:"Благоустройство",transport:"Транспорт",heating:"Отопление",ecology:"Экология"};
-const ST=["Новое","В работе","Передано бригаде","Решено","Отклонено"],CR=["critical","high","medium","low"];
-const CRN={critical:"Критичная",high:"Высокая",medium:"Средняя",low:"Низкая"};
+const CN={roads:"Дороги",utilities:"Вода/канализация",lighting:"Освещение",waste:"Санитария/ТБО",improvement:"Благоустройство",transport:"Транспорт",heating:"Теплоснабжение",ecology:"Экология",energy:"Энергетика"};
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
-const sig=r=>r.status+"|"+(r.comment||""),fmt=t=>new Date(t).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"});
+const sig=r=>r.status+"|"+r.stage+"|"+(r.citizen_reply||""),fmt=t=>new Date(t).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"});
+const SI={"Новое":0,"В работе":1,"На контроле":2,"Устранено":3,"Отклонено":4};
 
-/* ---- Telegram Mini App ---- */
 const tg=window.Telegram&&Telegram.WebApp,inTG=!!(tg&&tg.initData);
 if(inTG)document.body.classList.add("tg-app");
-function tgInit(){if(!tg)return;
- try{tg.ready()}catch{}
- try{tg.expand()}catch{}
- try{tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch{}
- try{tg.onEvent("viewportChanged",()=>{setH();fixMap()})}catch{}
- try{tg.onEvent("themeChanged",()=>{document.documentElement.dataset.theme=tg.colorScheme==="dark"?"dark":"light"})}catch{}}
+function tgInit(){if(!tg)return;try{tg.ready();tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch{}
+ try{tg.onEvent("viewportChanged",()=>{setH();fixMap()});tg.onEvent("themeChanged",()=>{document.documentElement.dataset.theme=tg.colorScheme==="dark"?"dark":"light"})}catch{}}
 function setH(){if(inTG&&tg.viewportStableHeight)document.body.style.height=tg.viewportStableHeight+"px"}
 const buzz=t=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred(t)}catch{}};
 tgInit();setH();
 
-/* ---- состояние ---- */
-let S=LS.get("cr_session",null),R=[],P=[],CNT={},pin=null,photo=null,photoBusy=false,busy=false,mk={},sel=null,seen={},prev=null,timer;
-const isD=()=>!!S&&S.user.role==="dispatcher";
+let S=LS.get("cr_session",null),R=[],P=[],CNT={},pin=null,photo=null,photoBusy=false,busy=false,seen={},prev=null,timer;
+if(S&&S.user.role!=="resident"){LS.del("cr_session");S=null}
 const map=L.map("map",{zoomControl:true}).setView([44.8488,65.4823],13),layer=L.layerGroup().addTo(map);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:19}).addTo(map);
 function fixMap(){map.invalidateSize()}
 addEventListener("resize",fixMap);addEventListener("orientationchange",()=>setTimeout(fixMap,250));
-if(window.ResizeObserver)new ResizeObserver(fixMap).observe($("map"));
-setTimeout(fixMap,300);
-
+if(window.ResizeObserver)new ResizeObserver(fixMap).observe($("map"));setTimeout(fixMap,300);
 $("legend").innerHTML="<b>Обращений рядом (радиус "+RADIUS+" м)</b>"+LV.map(l=>`<div><i style="background:${l.fill};border-color:${l.ring}"></i><em>${l.range}</em><span>${l.name}</span></div>`).join("");
 
-const opt=(arr,v)=>arr.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${String(k)===String(v)?" selected":""}>${esc(l)}</option>`}).join("");
-const fill=(id,first,arr)=>{$(id).innerHTML=`<option value="">${first}</option>`+opt(arr)};
-fill("fs","Все",ST);fill("fc","Все",Object.entries(CN));fill("fk","Все",CR.map(c=>[c,CRN[c]]));fill("fl","Все зоны",LV.map(l=>[l.k,l.range+" · "+l.name]));
-$("so").innerHTML=opt([["new","Сначала новые"],["dens","По концентрации рядом"],["urg","По срочности"]],"new");
-
-async function api(p,o={}){const r=await fetch(p,{...o,headers:{"Content-Type":"application/json",...(S?{Authorization:"Bearer "+S.token}:{})}});
+async function api(p,o={}){const r=await fetch(API+p,{...o,headers:{"Content-Type":"application/json",...(S?{Authorization:"Bearer "+S.token}:{})}});
  if(r.status===401&&S){logout();throw new Error("Сессия истекла, войдите снова")}
- const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Ошибка "+r.status);return j}
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||"Ошибка "+r.status);e.data=j;throw e}return j}
 function toast(t){const d=document.createElement("div");d.textContent=t;$("toast").appendChild(d);setTimeout(()=>d.remove(),6500)}
 
-/* ---- вход ---- */
 function iinHint(){const v=$("iin").value;$("iinC").textContent=v.length+"/12";$("iinE").textContent=v.length===12?iinOk(v):"";$("iinE").style.color="var(--hot)"}
 $("iin").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,12);iinHint()};
 document.querySelectorAll(".demo button").forEach(b=>b.onclick=()=>{$("iin").value=b.dataset.i;$("pw").value=b.dataset.p;$("le").textContent="";iinHint()});
@@ -382,99 +323,48 @@ $("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";
  if(!$("pw").value)return $("le").textContent="Введите пароль";
  $("lgo").disabled=true;
  try{S=null;S=await api("/api/auth",{method:"POST",body:JSON.stringify({iin:v,password:$("pw").value})})}catch(x){S=null;$("lgo").disabled=false;return $("le").textContent=x.message}
- $("lgo").disabled=false;LS.set("cr_session",S);$("pw").value="";start()};
-function start(){$("login").classList.add("hide");const d=isD();
- $("who").textContent=(d?"Диспетчер":"Житель")+" · "+S.user.name;
- $("pR").classList.toggle("hide",d);$("pD").classList.toggle("hide",!d);$("bell").classList.toggle("hide",d);
- seen=LS.get("cr_seen_"+S.user.iin,{});prev=null;sel=null;showTab("new");
- setTimeout(fixMap,60);load();clearInterval(timer);timer=setInterval(load,8000)}
-function logout(){LS.del("cr_session");S=null;R=[];P=[];sel=null;clearInterval(timer);
- if(pin){map.removeLayer(pin);pin=null}resetForm();$("login").classList.remove("hide");render()}
+ $("lgo").disabled=false;
+ if(S.user.role!=="resident"){S=null;return $("le").innerHTML='Этот портал — для жителей. Сотрудникам 109: <a href="/dispatcher">пульт диспетчера</a>.'}
+ LS.set("cr_session",S);$("pw").value="";start()};
+function start(){$("login").classList.add("hide");$("who").textContent="Житель · "+S.user.name;
+ seen=LS.get("cr_seen_"+S.user.iin,{});prev=null;showTab("new");setTimeout(fixMap,60);load();clearInterval(timer);timer=setInterval(load,5000)}
+function logout(){LS.del("cr_session");S=null;R=[];P=[];clearInterval(timer);if(pin){map.removeLayer(pin);pin=null}resetForm();$("login").classList.remove("hide");render()}
 $("out").onclick=logout;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 
-/* ---- данные ---- */
-const toPt=r=>({id:r.id,lat:r.lat,lng:r.lng,cat:r.cat,status:r.status,ts:r.ts});
 async function load(){if(!S||document.hidden)return;
  try{
-  if(isD()){R=(await api("/api/reports")).reports;P=R.map(toPt)}
-  else{
-   const[a,b]=await Promise.all([api("/api/reports"),api("/api/reports?map=1").catch(()=>null)]);
-   R=a.reports;P=b&&Array.isArray(b.points)?b.points:R.map(toPt);
-   if(prev)R.forEach(r=>{if(prev[r.id]!==undefined&&prev[r.id]!==sig(r)){toast(`Заявка ${r.id}: ${r.status}`+(r.comment?" — "+r.comment:""));buzz("warning")}});
-   prev={};R.forEach(r=>{prev[r.id]=sig(r);if(seen[r.id]===undefined)seen[r.id]=sig(r)});saveSeen()}
+  const[a,b]=await Promise.all([api("/api/reports"),api("/api/reports?map=1").catch(()=>null)]);
+  R=a.reports;P=b&&Array.isArray(b.points)?b.points:R.map(r=>({id:r.id,lat:r.lat,lng:r.lng,status:r.status,w:1}));
+  if(prev)R.forEach(r=>{if(prev[r.id]!==undefined&&prev[r.id]!==sig(r)){toast(`Заявка ${r.id}: ${r.status}`+(r.citizen_reply?" — "+r.citizen_reply.slice(0,90):""));buzz("warning")}});
+  prev={};R.forEach(r=>{prev[r.id]=sig(r);if(seen[r.id]===undefined)seen[r.id]=sig(r)});saveSeen();
  }catch(e){return}
- render(!(sel&&$("list").contains(document.activeElement)));updPin()}
+ render();updPin()}
 const saveSeen=()=>S&&LS.set("cr_seen_"+S.user.iin,seen);
 $("bell").onclick=()=>{R.forEach(r=>seen[r.id]=sig(r));saveSeen();showTab("mine");render()};
 
-function filtered(){const s=$("fs").value,c=$("fc").value,k=$("fk").value,l=$("fl").value,q=$("q").value.toLowerCase();
- let f=R.filter(r=>(!s||r.status===s)&&(!c||r.cat===c)&&(!k||r.crit===k)&&(!l||(active(r)&&lvl(CNT[r.id]||0).k===l))&&(!q||(r.text+" "+r.id+" "+r.dep+" "+r.iin).toLowerCase().includes(q)));
- const so=$("so").value;if(so==="dens")f=f.slice().sort((a,b)=>(active(b)-active(a))||((CNT[b.id]||0)-(CNT[a.id]||0)));
- else if(so==="urg")f=f.slice().sort((a,b)=>b.urg-a.urg);return f}
-
-/* ---- отрисовка ---- */
-function lvPill(n,act){if(!act)return'<span class="lv off"><i></i>Закрыто</span>';const l=lvl(n);return`<span class="lv"><i style="background:${l.fill};border-color:${l.ring}"></i>${l.name}</span>`}
-function popup(r,n,act,own){const l=act?lvl(n):null,p=r?parse(r.text):null;
- const cat=`<b>${esc(CN[(r||{}).cat]||"Обращение")}</b>${r&&r.status?" · "+esc(r.status):""}`;
- const ttl=own&&p?`<div>${esc(p.title)}</div>`:"";
- const lvh=act?`<div class="pp"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${l.fill};border:2px solid ${l.ring}"></i>Обращений рядом: <b>${n}</b> · ${l.name}</div>`:`<div class="pp">Обращение закрыто</div>`;
- return cat+ttl+lvh}
-function render(list=true){
- layer.clearLayers();mk={};   // полная перерисовка: соседние точки сразу получают новый цвет
- const arr=S?(isD()?R:P):[];CNT=counts(arr);
- const own=new Map(R.map(r=>[r.id,r]));
+function render(){
+ layer.clearLayers();const arr=S?P:[];CNT=counts(arr);
  zones(arr,CNT).forEach(c=>{const l=lvl(CNT[c.id]);L.circle([c.lat,c.lng],{radius:RADIUS,color:l.ring,weight:1,dashArray:"5 5",fillColor:l.fill,fillOpacity:.09,interactive:false}).addTo(layer)});
- const shown=!S?[]:isD()?filtered():arr;
- shown.forEach(r=>{const n=CNT[r.id]||0,act=active(r),l=act?lvl(n):null,on=r.id===sel,
-   st=l?{f:l.fill,c:l.ring,r:l.rad}:{f:"#9ca3af",c:"#6b7280",r:7},ll=[r.lat,r.lng];
-  if(on)L.circleMarker(ll,{radius:st.r+7,color:"#0f6b66",weight:3,fillOpacity:0,interactive:false}).addTo(layer);
-  const full=own.get(r.id),m=L.circleMarker(ll,{radius:st.r,color:st.c,weight:2,fillColor:st.f,fillOpacity:.85}).bindPopup(popup(full||r,n,act,!!full)).addTo(layer);
-  m.on("click",()=>{if(isD())pick(r.id,false)});mk[r.id]=m});
+ arr.forEach(r=>{const n=CNT[r.id]||0,act=active(r),l=act?lvl(n):null,st=l?{f:l.fill,c:l.ring,r:l.rad}:{f:"#9ca3af",c:"#6b7280",r:7};
+  L.circleMarker([r.lat,r.lng],{radius:st.r,color:st.c,weight:2,fillColor:st.f,fillOpacity:.85}).bindPopup(`<b>${esc(CN[r.cat]||"Обращение")}</b>${r.status?" · "+esc(r.status):""}<div class="pp">${act?`Обращений рядом: <b>${n}</b> · ${l.name}`:"Обращение закрыто"}</div>`).addTo(layer)});
  if(!S)return;
- if(isD()){$("cnt").textContent="Показано: "+shown.length+" из "+R.length;
-  const n=R.length,act=R.filter(active),avg=n?(R.reduce((a,r)=>a+r.urg,0)/n).toFixed(1):"—",zr=zones(R,CNT).filter(c=>CNT[c.id]>=5).length;
-  $("kpi").innerHTML=[["Всего",n],["Активных",act.length],["Критичных",act.filter(r=>["critical","high"].includes(r.crit)).length],["Решено",R.filter(r=>r.status==="Решено").length],["Ср. срочность",avg],["Зон риска",zr]].map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join("");
-  if(list)$("list").innerHTML=shown.map(r=>card(r,true)).join("")||'<div class="empty">Обращений нет</div>'}
- else{const u=R.filter(r=>seen[r.id]!==sig(r)).length;$("bn").textContent=u;$("mc").textContent=R.length;
-  $("mine").innerHTML=R.map(r=>card(r,false)).join("")||'<div class="empty">Вы ещё не отправляли обращений.<br>Нажмите «Новое обращение», чтобы сообщить о проблеме.</div>'}}
-
-function card(r,d){const on=r.id===sel,p=parse(r.text),n=CNT[r.id]||0,act=active(r),uns=!d&&seen[r.id]!==sig(r),si=Math.max(0,ST.indexOf(r.status));
- const edit=d&&on?`<div onclick="event.stopPropagation()"><div class="g2"><div><label>Статус</label><select id="s${r.id}">${opt(ST,r.status)}</select></div><div><label>Критичность</label><select id="k${r.id}">${opt(CR.map(c=>[c,CRN[c]]),r.crit)}</select></div>
- <div><label>Срочность</label><select id="u${r.id}">${opt([1,2,3,4,5],r.urg)}</select></div><div><label>Ведомство</label><input id="d${r.id}" value="${esc(r.dep)}"></div></div>
- <label>Комментарий / отчёт о выезде</label><textarea id="c${r.id}" rows="3">${esc(r.comment)}</textarea>
- <div class="g2"><button class="btn" onclick="save('${r.id}')">Сохранить</button><button class="btn red" onclick="del('${r.id}')">Удалить</button></div></div>`:"";
- return`<div class="it ${d?"clk":""} ${on?"sel":""} ${uns?"new":""}"${d?` onclick="pick('${r.id}',true)"`:""}>
- <div class="ith"><span class="tag">${esc(CN[r.cat]||r.cat)}</span><span class="tag st${si}">${esc(r.status)}</span>${p.emerg?'<span class="tag em">Экстренный</span>':""}${uns?'<span class="dot" title="Есть обновление"></span>':""}</div>
+ const u=R.filter(r=>seen[r.id]!==sig(r)).length;$("bn").textContent=u;$("mc").textContent=R.length;
+ $("mine").innerHTML=R.map(card).join("")||'<div class="empty">Вы ещё не отправляли обращений.<br>Нажмите «Новое обращение», чтобы сообщить о проблеме.</div>'}
+function card(r){const p=parse(r.text),uns=seen[r.id]!==sig(r),rev=r.stage==="review";
+ return`<div class="it ${uns?"new":""}"><div class="ith"><span class="tag">${esc(CN[r.cat]||r.cat)}</span><span class="tag st${SI[r.status]??0}">${esc(r.status)}</span>${rev?'<span class="tag">🤖 ИИ обработал · ждёт диспетчера</span>':""}${p.emerg?'<span class="tag em">Экстренный</span>':""}${uns?'<span class="dot" title="Есть обновление"></span>':""}</div>
  <div class="itt">${esc(p.title)}</div>${p.desc?`<div class="itd">${esc(p.desc)}</div>`:""}
- <div class="itz">${lvPill(n,act)}${act?`<small>обращений рядом: <b>${n}</b></small>`:""}</div>
- <div class="itm"><span>${fmt(r.ts)} · ${esc(r.id)}</span>${d?`<span>ИИН ${esc(r.iin)}</span><span>срочность ${r.urg}/5 · ${CRN[r.crit]||r.crit}</span>`:""}<span>${esc(r.dep)}</span></div>
- ${r.photo_description?`<div class="itx"><small>Фото: ${esc(r.photo_description)}</small></div>`:""}
- ${r.comment&&!d?`<div class="reply"><b>Ответ диспетчера:</b> ${esc(r.comment)}</div>`:""}${edit}</div>`}
+ <div class="itm"><span>${fmt(r.ts)} · ${esc(r.id)}</span>${r.dep?`<span>${esc(r.dep)}</span>`:""}${r.sla_due?`<span>ожидаемый срок: ${fmt(r.sla_due)}</span>`:""}</div>
+ ${r.citizen_reply?`<div class="reply"><b>Ответ службы 109:</b> ${esc(r.citizen_reply)}</div>`:rev?'<div class="reply"><small>Ваше обращение разобрано автоматически и передано диспетчеру на подтверждение. Ответ появится здесь.</small></div>':""}</div>`}
 
-function pick(id,fly){sel=sel===id&&fly?null:id;render();const r=R.find(x=>x.id===id);if(sel&&r){if(fly)map.flyTo([r.lat,r.lng],17);mk[id]&&mk[id].openPopup()}}
-async function save(id){const g=x=>$(x+id).value;
- try{await api("/api/reports?id="+id,{method:"PATCH",body:JSON.stringify({status:g("s"),urg:+g("u"),crit:g("k"),dep:g("d"),comment:g("c")})});toast("Сохранено");await load()}catch(e){alert(e.message)}}
-async function del(id){if(!confirm("Удалить заявку "+id+"?"))return;try{await api("/api/reports?id="+id,{method:"DELETE"});sel=null;await load()}catch(e){alert(e.message)}}
-$("clr").onclick=async()=>{if(!confirm("Удалить ВСЕ обращения на сервере и очистить карту?"))return;try{await api("/api/reports?all=1",{method:"DELETE"});sel=null;await load()}catch(e){alert(e.message)}};
-["q","fs","fc","fk","fl","so"].forEach(i=>$(i).oninput=()=>render());
-$("csv").onclick=()=>{const q=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
- const h=["ID","Дата","ИИН","Категория","Срочность","Критичность","Статус","Ведомство","Текст","Комментарий","Широта","Долгота","Обращений рядом","Зона"];
- const rows=filtered().map(r=>{const n=CNT[r.id]||0;return[r.id,fmt(r.ts),r.iin,CN[r.cat],r.urg,r.crit,r.status,r.dep,r.text,r.comment,r.lat,r.lng,active(r)?n:"",active(r)?lvl(n).range:"закрыто"].map(q).join(";")});
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[h.map(q).join(";"),...rows].join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="reports.csv";a.click()};
-
-/* ---- вкладки жителя ---- */
 function showTab(t){const n=t==="new";$("paneNew").classList.toggle("hide",!n);$("paneMine").classList.toggle("hide",n);$("tNew").classList.toggle("on",n);$("tMine").classList.toggle("on",!n)}
 $("tNew").onclick=()=>showTab("new");$("tMine").onclick=()=>{showTab("mine");R.forEach(r=>seen[r.id]=sig(r));saveSeen();render()};
-
-/* ---- форма: счётчики, фото, точка ---- */
 const cnt=(i,c,m)=>$(i).addEventListener("input",()=>{$(c).textContent=$(i).value.length+"/"+m;$(i).classList.remove("bad");$("ptE").textContent="";$("fe").textContent=""});
 cnt("pt","ptC",100);cnt("pd","pdC",800);$("em").onchange=()=>{$("fe").textContent=""};
 
 function setPhoto(url,name){photo=url;$("phAdd").classList.toggle("hide",!!url);$("phPv").classList.toggle("hide",!url);
  if(url){$("phImg").src=url;$("phName").textContent=name||"Фото выбрано";$("fe").textContent=""}else{$("phImg").removeAttribute("src");$("ph").value=""}}
-$("phAdd").onclick=$("phRe").onclick=()=>$("ph").click();
-$("phRm").onclick=()=>setPhoto(null);
+$("phAdd").onclick=$("phRe").onclick=()=>$("ph").click();$("phRm").onclick=()=>setPhoto(null);
 $("ph").onchange=e=>{const f=e.target.files[0];if(!f)return;
  if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic)$/i.test(f.name)){toast("Выберите файл изображения");return}
  if(f.size>20*1024*1024){toast("Фото слишком большое (максимум 20 МБ)");return}
@@ -486,51 +376,39 @@ $("ph").onchange=e=>{const f=e.target.files[0];if(!f)return;
 function setPin(ll){if(!pin){pin=L.marker(ll,{draggable:true,icon:L.divIcon({className:"pin",html:"<span></span>",iconSize:[26,26],iconAnchor:[13,30]})}).addTo(map);pin.on("dragend",updPin)}else pin.setLatLng(ll);
  if(!map.getBounds().contains(ll))map.panTo(ll);updPin();$("fe").textContent=""}
 function updPin(){const el=$("pinfo");if(!pin){el.className="pinfo";el.textContent="Нажмите на карту, чтобы поставить точку";return}
- const ll=pin.getLatLng(),n=P.filter(p=>active(p)&&dist(p,ll)<=RADIUS).length,l=lvl(n+1);
+ const ll=pin.getLatLng(),n=P.filter(p=>active(p)&&dist(p,ll)<=RADIUS).reduce((a,p)=>a+(p.w||1),0),l=lvl(n+1);
  el.className="pinfo ok";el.innerHTML=`Точка выбрана · рядом уже <b>${n}</b>, после отправки: <b>${n+1}</b> — ${l.name} <i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${l.fill};border:2px solid ${l.ring};vertical-align:middle"></i>`}
-map.on("click",e=>{if(!S||isD())return;showTab("new");setPin(e.latlng)});
+map.on("click",e=>{if(!S)return;showTab("new");setPin(e.latlng)});
 $("loc").onclick=()=>{if(!navigator.geolocation)return toast("Геолокация недоступна. Поставьте точку на карте.");
  navigator.geolocation.getCurrentPosition(p=>{const ll=L.latLng(p.coords.latitude,p.coords.longitude);setPin(ll);map.flyTo(ll,17)},()=>toast("Не удалось определить место. Поставьте точку на карте."),{enableHighAccuracy:true,timeout:9000})};
 
 function resetForm(){$("pt").value="";$("pd").value="";$("em").checked=false;$("ptC").textContent="0/100";$("pdC").textContent="0/800";setPhoto(null);$("fe").textContent="";$("ptE").textContent=""}
-function compose(){const p=$("pt").value.trim().replace(/\s+/g," "),d=$("pd").value.trim();
- let t="Проблема: "+p;if(d)t+="\nОписание: "+d;
+function compose(){const p=$("pt").value.trim().replace(/\s+/g," "),d=$("pd").value.trim();let t="Проблема: "+p;if(d)t+="\nОписание: "+d;
  if($("em").checked)t+="\nПометка: ЭКСТРЕННЫЙ СЛУЧАЙ"+(photo?"":" / фото приложить невозможно");return t}
 const fail=m=>{$("fe").textContent=m;buzz("error")};
 
-/* ---- отправка обращения ---- */
 $("go").onclick=async()=>{
- if(busy)return;$("fe").textContent="";$("res").innerHTML="";
- const em=$("em").checked;
+ if(busy)return;$("fe").textContent="";$("res").innerHTML="";const em=$("em").checked;
  if($("pt").value.trim().length<3){$("pt").classList.add("bad");$("ptE").textContent="Кратко опишите суть проблемы";$("pt").focus();return}
  if(photoBusy)return fail("Фото ещё обрабатывается, подождите секунду.");
  if(!photo&&!em)return fail("Приложите минимум 1 фото. Если сфотографировать невозможно (открытый люк, авария, сильный дым), отметьте «Экстренный случай».");
  if(!pin)return fail("Поставьте точку на карте или нажмите «Где я».");
- busy=true;$("go").disabled=true;$("go").textContent="Анализируем…";
- const text=compose(),ll=pin.getLatLng();
- const nearby=R.filter(r=>dist(r,ll)<200).slice(0,8).map(r=>({id:r.id,text:String(r.text).slice(0,200),category:r.cat}));
+ busy=true;$("go").disabled=true;$("go").textContent="ИИ разбирает обращение…";
+ const ll=pin.getLatLng();
  try{
-  const ar=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,photo:photo||undefined,nearby})});
-  const o=await ar.json().catch(()=>({}));if(!ar.ok)throw new Error(o.error||"Ошибка анализа");
-  if(o.photo_matches_text===false){
-   $("res").innerHTML=`<div class="res no"><h4>Обращение не принято</h4><p>Фото не соответствует описанию. На снимке: ${esc(o.photo_description||"не относится к проблеме")}.</p><p>Замените фото на снимок, где видна проблема. Если сфотографировать невозможно, удалите фото и отметьте «Экстренный случай».</p></div>`;buzz("error");return}
-  const n=P.filter(p=>active(p)&&dist(p,ll)<=RADIUS).length+1,imp=autoImportance(o,n,em);
-  const dup=o.duplicate_of?R.find(r=>r.id===o.duplicate_of):null,lat=ll.lat,lng=ll.lng;
-  const{report}=await api("/api/reports",{method:"POST",body:JSON.stringify({text,lat,lng,cat:o.category,urg:imp.urg,crit:imp.crit,dep:o.department,photo_description:o.photo_description,photo_matches_text:o.photo_matches_text})});
+  const{report,info}=await api("/api/reports",{method:"POST",body:JSON.stringify({text:compose(),lat:ll.lat,lng:ll.lng,photo:photo||undefined})});
   seen[report.id]=sig(report);saveSeen();if(pin){map.removeLayer(pin);pin=null}resetForm();await load();
-  const m=mk[report.id];if(m){m.getElement()?.classList.add("pulse");map.flyTo([lat,lng],Math.max(map.getZoom(),15))}
-  const l=lvl(CNT[report.id]||n);buzz("success");
+  map.flyTo([ll.lat,ll.lng],Math.max(map.getZoom(),15));buzz("success");
   $("res").innerHTML=`<div class="res"><h4>Обращение принято · ${esc(report.id)}</h4>
-   <div class="ith"><span class="tag">${esc(CN[o.category]||o.category)}</span>${em?'<span class="tag em">Экстренный</span>':""}</div>
-   <div class="kv"><div>Срочность<b>${imp.urg}/5</b></div><div>Важность<b>${CRN[imp.crit]}</b></div><div>Обращений рядом<b>${CNT[report.id]||n}</b></div><div>Уровень зоны<b><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${l.fill};border:2px solid ${l.ring};margin-right:5px"></i>${l.name}</b></div></div>
-   ${imp.boosted?`<p><small>Важность повышена автоматически: ${esc(imp.why.join("; "))}.</small></p>`:""}
-   ${o.fallback?"<p><small>Автономный режим: ИИ недоступен, категория определена по ключевым словам.</small></p>":""}
-   ${o.photo_description?`<p><b>Фото:</b> ${esc(o.photo_description)}</p>`:""}
-   <p><b>Дубликат:</b> ${dup?`похоже на ${esc(dup.id)} («${esc(parse(dup.text).title)}»), ${esc(o.duplicate_reason||"")}`:"не найден"}</p>
-   <p><b>Ведомство:</b> ${esc(o.department)}</p><p><b>Ответ жителю:</b> ${esc(o.reply)}</p></div>`;
- }catch(e){fail(e.message||"Ошибка сети, повторите.")}
+   <div class="ith"><span class="tag">${esc(CN[info.cat]||info.cat)}</span>${em?'<span class="tag em">Экстренный</span>':""}<span class="tag">🤖 Авто-триаж выполнен</span></div>
+   <p>ИИ определил категорию, срочность и ответственную службу. Диспетчер 109 подтвердит решение — ответ появится во вкладке «Мои обращения».</p>
+   ${info.merged?"<p><b>Рядом уже есть такая заявка.</b> Ваше обращение подтвердило проблему и повысило её приоритет.</p>":""}
+   ${info.fallback?"<p><small>Автономный режим: внешний ИИ недоступен, категория определена по ключевым словам.</small></p>":""}
+   ${info.photo_description?`<p><b>Фото:</b> ${esc(info.photo_description)}</p>`:""}</div>`;
+ }catch(e){
+  if(e.data&&e.data.photo_description!==undefined)$("res").innerHTML=`<div class="res no"><h4>Обращение не принято</h4><p>Фото не соответствует описанию. На снимке: ${esc(e.data.photo_description||"не относится к проблеме")}.</p><p>Замените фото на снимок, где видна проблема. Если сфотографировать невозможно, удалите фото и отметьте «Экстренный случай».</p></div>`;
+  fail(e.message||"Ошибка сети, повторите.")}
  finally{busy=false;$("go").disabled=false;$("go").textContent="Отправить обращение"}};
-
 if(S)start();
 </script>
 </body>
