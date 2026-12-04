@@ -5,57 +5,119 @@
 :root{--bg:#f3efe6;--ink:#12302f;--mut:#5d6f6c;--line:#d8d2c2;--card:#fffdf8;--acc:#0f6b66;--hot:#c8372d}
 @media(prefers-color-scheme:dark){:root{--bg:#10201f;--ink:#eae6da;--mut:#9fb3af;--line:#2c4543;--card:#17302e;--acc:#5ec4bb;--hot:#ff6b5e}}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh}
-header{padding:10px 16px;display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}
-h1{font-size:18px;margin:0}header span{color:var(--mut)}
-nav{margin-left:auto;display:flex;gap:6px}nav button{padding:7px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
-nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+header{padding:10px 16px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:18px;margin:0}header span,small{color:var(--mut)}
+.hr{margin-left:auto;display:flex;gap:8px;align-items:center}
+button{font:inherit;color:var(--ink)}.sm{padding:6px 12px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer}
 main{flex:1;display:flex;min-height:0}#map{flex:1;min-height:300px}
-aside{width:380px;overflow:auto;padding:14px;border-left:1px solid var(--line);background:var(--card)}
-label{display:block;font-weight:600;margin:10px 0 4px}textarea,select,input[type=range]{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.btn{margin-top:12px;width:100%;padding:11px;border:0;border-radius:6px;background:var(--acc);color:#fff;font:600 15px system-ui;cursor:pointer}.btn:disabled{opacity:.5}
-.res{margin-top:12px;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--bg)}.res p{margin:5px 0}
-.tag{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--acc);color:#fff;font-size:13px}.tag.crit{background:var(--hot)}
-table{width:100%;border-collapse:collapse}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}.up{color:var(--hot)}.dn{color:var(--acc)}
-.hide{display:none}small{color:var(--mut)}
-.pulse{animation:p 1.2s 3}@keyframes p{50%{transform:scale(2.2);opacity:.4}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+aside{width:420px;overflow:auto;padding:14px;border-left:1px solid var(--line);background:var(--card)}
+label{display:block;font-weight:600;margin:10px 0 4px}textarea,select,input{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.btn{margin-top:12px;width:100%;padding:11px;border:0;border-radius:6px;background:var(--acc);color:#fff;font:600 15px system-ui;cursor:pointer}.btn:disabled{opacity:.5}.btn.red{background:var(--hot)}
+.res,.it{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--bg)}.res p,.it p{margin:5px 0}
+.it{cursor:pointer}.it.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--acc);color:#fff;font-size:13px;margin-right:4px}.tag.crit{background:var(--hot)}.tag.gr{background:var(--mut)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi div{border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);text-align:center}.kpi b{display:block;font-size:20px}.kpi small{font-size:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hide{display:none!important}.err{color:var(--hot);min-height:20px;margin-top:6px}
+#login{position:fixed;inset:0;z-index:3000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#lf{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}#lf h2{margin:0 0 4px}
+.demo{display:flex;gap:8px}.demo button{flex:1;padding:8px;border:1px dashed var(--acc);background:none;border-radius:6px;cursor:pointer}
+#toast{position:fixed;right:16px;bottom:16px;z-index:2500;display:flex;flex-direction:column;gap:8px;max-width:320px}#toast div{background:var(--acc);color:#fff;padding:10px 14px;border-radius:8px}
 @media(max-width:800px){main{flex-direction:column}aside{width:100%;border-left:0;border-top:1px solid var(--line)}}
 </style></head><body>
-<header><h1>CitizenReport Triage</h1><span>Тепловизор проблем Кызылорды · данные синтетические</span>
-<nav><button id="tR" class="on">Житель</button><button id="tD">Диспетчер</button></nav></header>
+<div id="login"><form id="lf"><h2>Вход в CitizenReport</h2><small>Кызылорда · портал обращений</small>
+<label for="iin">ИИН</label><input id="iin" inputmode="numeric" maxlength="12" autocomplete="username" placeholder="12 цифр">
+<label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password">
+<div id="le" class="err"></div><button class="btn">Войти</button>
+<p><small>Демо-аккаунты для жюри (нажмите, чтобы заполнить):</small></p>
+<div class="demo"><button type="button" data-i="040512500123" data-p="resident123">Житель</button><button type="button" data-i="880915300456" data-p="dispatch123">Диспетчер</button></div></form></div>
+<header><h1>CitizenReport Triage</h1><span>Мониторинг обращений в реальном времени</span>
+<div class="hr"><button id="bell" class="sm hide" title="Обновления по вашим заявкам">🔔 <span id="bn">0</span></button><span id="who"></span><button id="out" class="sm">Выйти</button></div></header>
 <main><div id="map"></div><aside>
-<section id="pR"><b>Новое обращение</b><small><br>Кликните по карте, чтобы поставить точку. Пишите на русском, казахском или смешанно.</small>
-<label>Что случилось</label><textarea id="txt" rows="4" placeholder="Мысалы: Көшеде шам жанбайды, очень темно"></textarea>
-<label>Фото (необязательно)</label><input type="file" id="ph" accept="image/*">
-<button class="btn" id="go">Отправить на анализ</button><div id="out"></div></section>
-<section id="pD" class="hide"><b>Фильтры</b>
-<label>Категория</label><select id="fc"><option value="">Все</option></select>
-<label>Срочность от: <span id="fuv">1</span></label><input type="range" id="fu" min="1" max="5" value="1">
-<label>За период</label><select id="fd"><option value="7">7 дней</option><option value="30">30 дней</option><option value="60" selected>60 дней</option></select>
-<p><small id="cnt"></small></p><b>Динамика по районам</b><small><br>последние 7 дней против предыдущих 7</small><table id="tr"></table></section>
-</aside></main>
+<section id="pR" class="hide"><b>Новое обращение</b><small><br>Кликните по карте, чтобы поставить точку. Можно писать на русском, казахском или смешанно.</small>
+<label for="txt">Что случилось</label><textarea id="txt" rows="4" placeholder="Мысалы: Көшеде шам жанбайды, очень темно"></textarea>
+<label for="ph">Фото (необязательно)</label><input type="file" id="ph" accept="image/*">
+<button class="btn" id="go">Отправить на анализ</button><div id="res"></div>
+<p><b>Мои обращения</b></p><div id="mine"></div></section>
+<section id="pD" class="hide"><div class="kpi" id="kpi"></div>
+<label>Поиск</label><input id="q" placeholder="Текст, ID или ведомство">
+<div class="g2"><div><label>Статус</label><select id="fs"></select></div><div><label>Категория</label><select id="fc"></select></div></div>
+<label>Критичность</label><select id="fk"></select>
+<div class="g2"><button class="btn" id="csv">Экспорт CSV</button><button class="btn red" id="clr">Сбросить карту</button></div>
+<p><small id="cnt"></small></p><div id="list"></div></section>
+</aside></main><div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script>
-const CN={roads:"Дороги",utilities:"ЖКХ",lighting:"Освещение",waste:"Мусор",improvement:"Благоустройство",transport:"Транспорт",heating:"Отопление/вода",ecology:"Экология"};
-const $=i=>document.getElementById(i);let R=[],pin=null,heat,photo=null;
-const map=L.map("map").setView([44.8488,65.4823],13);
+const CN={roads:"Дороги",utilities:"ЖКХ",lighting:"Освещение",waste:"Мусор",improvement:"Благоустройство",transport:"Транспорт",heating:"Отопление",ecology:"Экология"};
+const ST=["Новое","В работе","Передано бригаде","Решено","Отклонено"],CR=["critical","high","medium","low"],COL={critical:"#c8372d",high:"#e8862a",medium:"#d9b92e",low:"#2f9e6b"};
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sig=r=>r.status+"|"+(r.comment||""),isD=()=>S&&S.user.role==="dispatcher",fmt=t=>new Date(t).toLocaleString("ru-RU");
+let S=JSON.parse(localStorage.getItem("cr_session")||"null"),R=[],pin=null,heat=null,photo=null,mk={},sel=null,seen={},prev=null,timer;
+const map=L.map("map").setView([44.8488,65.4823],13),layer=L.layerGroup().addTo(map);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
-Object.entries(CN).forEach(([k,v])=>$("fc").add(new Option(v,k)));
-function km(a,b,c,d){const x=(c-a)*111,y=(d-b)*79;return Math.hypot(x,y)}
-function draw(){const c=$("fc").value,u=+$("fu").value,d=+$("fd").value;$("fuv").textContent=u;
- const f=R.filter(r=>(!c||r.cat===c)&&r.urg>=u&&r.days<=d);
- if(heat)map.removeLayer(heat);
- heat=L.heatLayer(f.map(r=>[r.lat,r.lng,r.urg/5]),{radius:22,blur:18,maxZoom:15}).addTo(map);
- $("cnt").textContent="Показано обращений: "+f.length;
- const g={};R.filter(r=>!c||r.cat===c).forEach(r=>{const x=g[r.dist]=g[r.dist]||{a:0,b:0};if(r.days<7)x.a++;else if(r.days<14)x.b++});
- $("tr").innerHTML="<tr><th>Район</th><th>7 дн.</th><th>Тренд</th></tr>"+Object.entries(g).map(([k,x])=>{
-  const p=x.b?Math.round((x.a-x.b)/x.b*100):(x.a?100:0);
-  return`<tr><td>${k}</td><td>${x.a}</td><td class="${p>0?"up":"dn"}">${p>0?"▲ +":"▼ "}${p}%</td></tr>`}).join("")}
-fetch("reports.json").then(r=>r.json()).then(d=>{R=d;draw()});
-["fc","fu","fd"].forEach(i=>$(i).oninput=draw);
-map.on("click",e=>{if(pin)map.removeLayer(pin);pin=L.marker(e.latlng).addTo(map)});
-$("tR").onclick=()=>{$("pR").classList.remove("hide");$("pD").classList.add("hide");$("tR").classList.add("on");$("tD").classList.remove("on")};
-$("tD").onclick=()=>{$("pD").classList.remove("hide");$("pR").classList.add("hide");$("tD").classList.add("on");$("tR").classList.remove("on")};
+const fill=(id,first,arr)=>{$(id).innerHTML=`<option value="">${first}</option>`+arr.map(([k,v])=>`<option value="${k}">${v}</option>`).join("")};
+fill("fs","Все",ST.map(s=>[s,s]));fill("fc","Все",Object.entries(CN));fill("fk","Все",CR.map(c=>[c,c]));
+async function api(p,o={}){const r=await fetch(p,{...o,headers:{"Content-Type":"application/json",...(S?{Authorization:"Bearer "+S.token}:{})}});
+ if(r.status===401&&S){logout();throw new Error("Сессия истекла")}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Ошибка "+r.status);return j}
+function toast(t){const d=document.createElement("div");d.textContent=t;$("toast").appendChild(d);setTimeout(()=>d.remove(),7000)}
+/* ---- вход ---- */
+$("iin").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,12);
+document.querySelectorAll(".demo button").forEach(b=>b.onclick=()=>{$("iin").value=b.dataset.i;$("pw").value=b.dataset.p;$("le").textContent=""});
+$("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";
+ if(!/^\d{12}$/.test($("iin").value))return $("le").textContent="ИИН должен состоять ровно из 12 цифр";
+ try{S=null;S=await api("/api/auth",{method:"POST",body:JSON.stringify({iin:$("iin").value,password:$("pw").value})})}catch(x){S=null;return $("le").textContent=x.message}
+ localStorage.setItem("cr_session",JSON.stringify(S));$("pw").value="";start()};
+function start(){$("login").classList.add("hide");const d=isD();
+ $("who").textContent=(d?"Диспетчер":"Житель")+" · "+S.user.name;$("pR").classList.toggle("hide",d);$("pD").classList.toggle("hide",!d);$("bell").classList.toggle("hide",d);
+ seen=JSON.parse(localStorage.getItem("cr_seen_"+S.user.iin)||"{}");prev=null;sel=null;setTimeout(()=>map.invalidateSize(),50);
+ load();clearInterval(timer);timer=setInterval(load,8000)}
+function logout(){localStorage.removeItem("cr_session");S=null;R=[];clearInterval(timer);$("login").classList.remove("hide");render()}
+$("out").onclick=logout;
+/* ---- данные ---- */
+async function load(){if(!S)return;
+ try{R=(await api("/api/reports")).reports}catch(e){return}
+ if(!isD()){if(prev)R.forEach(r=>{if(prev[r.id]!==undefined&&prev[r.id]!==sig(r))toast(`Заявка ${r.id}: ${r.status}`+(r.comment?" — "+r.comment:""))});
+  prev={};R.forEach(r=>{prev[r.id]=sig(r);if(seen[r.id]===undefined)seen[r.id]=sig(r)});saveSeen()}
+ render(!(sel&&$("list").contains(document.activeElement)))}
+const saveSeen=()=>S&&localStorage.setItem("cr_seen_"+S.user.iin,JSON.stringify(seen));
+$("bell").onclick=()=>{R.forEach(r=>seen[r.id]=sig(r));saveSeen();render();$("mine").scrollIntoView()};
+function filtered(){const s=$("fs").value,c=$("fc").value,k=$("fk").value,q=$("q").value.toLowerCase();
+ return R.filter(r=>(!s||r.status===s)&&(!c||r.cat===c)&&(!k||r.crit===k)&&(!q||(r.text+" "+r.id+" "+r.dep).toLowerCase().includes(q)))}
+function render(list=true){layer.clearLayers();if(heat){map.removeLayer(heat);heat=null}mk={};
+ const f=S?(isD()?filtered():R):[];
+ f.forEach(r=>{const on=r.id===sel,m=L.circleMarker([r.lat,r.lng],{radius:on?12:8,color:on?"#000":COL[r.crit],weight:on?4:2,fillColor:COL[r.crit],fillOpacity:.75})
+  .bindPopup(`<b>${esc(CN[r.cat])}</b> · ${esc(r.status)}<br>${esc(r.text)}`).addTo(layer);m.on("click",()=>isD()&&pick(r.id,false));mk[r.id]=m});
+ if(f.length)heat=L.heatLayer(f.map(r=>[r.lat,r.lng,r.urg/5]),{radius:22,blur:18,maxZoom:15}).addTo(map);
+ if(!S)return;
+ if(isD()){$("cnt").textContent="Показано: "+f.length+" из "+R.length;
+  const n=R.length,avg=n?(R.reduce((a,r)=>a+r.urg,0)/n).toFixed(1):"—",c=(fn)=>R.filter(fn).length;
+  $("kpi").innerHTML=[["Всего",n],["Критичных",c(r=>["critical","high"].includes(r.crit))],["В работе",c(r=>["В работе","Передано бригаде"].includes(r.status))],["Решено",c(r=>r.status==="Решено")],["Ср. срочность",avg]].map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join("");
+  if(list)$("list").innerHTML=f.map(card).join("")||"<small>Обращений нет</small>"}
+ else{const u=R.filter(r=>seen[r.id]!==sig(r)).length;$("bn").textContent=u;
+  $("mine").innerHTML=R.map(r=>`<div class="it"><span class="tag ${["high","critical"].includes(r.crit)?"crit":""}">${esc(CN[r.cat])}</span><span class="tag gr">${esc(r.status)}</span> <small>${fmt(r.ts)} · ${r.id}</small>
+   <p>${esc(r.text)}</p>${r.comment?`<p><b>Ответ диспетчера:</b> ${esc(r.comment)}</p>`:""}</div>`).join("")||"<small>Вы ещё не отправляли обращений</small>"}}
+function card(r){const on=r.id===sel,o=(a,v)=>a.map(x=>`<option ${x==v?"selected":""}>${x}</option>`).join("");
+ return `<div class="it ${on?"sel":""}" onclick="pick('${r.id}',true)"><span class="tag ${["high","critical"].includes(r.crit)?"crit":""}">${esc(CN[r.cat])}</span><span class="tag gr">${esc(r.status)}</span> <small>${r.id} · ург. ${r.urg}/5 · ${r.crit}</small>
+ <p>${esc(r.text)}</p><small>${fmt(r.ts)} · ИИН ${esc(r.iin)} · ${esc(r.dep)}</small>${r.photo_description?`<p><small>Фото: ${esc(r.photo_description)}</small></p>`:""}
+ ${on?`<div onclick="event.stopPropagation()"><div class="g2"><div><label>Статус</label><select id="s${r.id}">${o(ST,r.status)}</select></div><div><label>Критичность</label><select id="k${r.id}">${o(CR,r.crit)}</select></div>
+ <div><label>Срочность</label><select id="u${r.id}">${o([1,2,3,4,5],r.urg)}</select></div><div><label>Ведомство</label><input id="d${r.id}" value="${esc(r.dep)}"></div></div>
+ <label>Комментарий / отчёт о выезде</label><textarea id="c${r.id}" rows="3">${esc(r.comment)}</textarea>
+ <div class="g2"><button class="btn" onclick="save('${r.id}')">Сохранить</button><button class="btn red" onclick="del('${r.id}')">Удалить</button></div></div>`:""}</div>`}
+function pick(id,fly){sel=sel===id&&fly?null:id;render();const r=R.find(x=>x.id===id);if(sel&&r){if(fly)map.flyTo([r.lat,r.lng],17);mk[id]&&mk[id].openPopup()}}
+async function save(id){const g=x=>$(x+id).value;
+ try{await api("/api/reports?id="+id,{method:"PATCH",body:JSON.stringify({status:g("s"),urg:+g("u"),crit:g("k"),dep:g("d"),comment:g("c")})});toast("Сохранено");await load()}catch(e){alert(e.message)}}
+async function del(id){if(!confirm("Удалить заявку "+id+"?"))return;try{await api("/api/reports?id="+id,{method:"DELETE"});sel=null;await load()}catch(e){alert(e.message)}}
+$("clr").onclick=async()=>{if(!confirm("Удалить ВСЕ обращения на сервере и очистить карту?"))return;try{await api("/api/reports?all=1",{method:"DELETE"});sel=null;await load()}catch(e){alert(e.message)}};
+["q","fs","fc","fk"].forEach(i=>$(i).oninput=()=>render());
+$("csv").onclick=()=>{const q=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const h=["ID","Дата","ИИН","Категория","Срочность","Критичность","Статус","Ведомство","Текст","Комментарий","Широта","Долгота"];
+ const rows=filtered().map(r=>[r.id,fmt(r.ts),r.iin,CN[r.cat],r.urg,r.crit,r.status,r.dep,r.text,r.comment,r.lat,r.lng].map(q).join(";"));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[h.map(q).join(";"),...rows].join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="reports.csv";a.click()};
+/* ---- подача обращения ---- */
+map.on("click",e=>{if(!S||isD())return;if(pin)map.removeLayer(pin);pin=L.marker(e.latlng).addTo(map)});
+function km(a,b,c,d){return Math.hypot((c-a)*111,(d-b)*79)}
 $("ph").onchange=e=>{const f=e.target.files[0];if(!f)return photo=null;const im=new Image(),u=URL.createObjectURL(f);
  im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;
   c.getContext("2d").drawImage(im,0,0,c.width,c.height);photo=c.toDataURL("image/jpeg",.8)};im.src=u};
@@ -63,21 +125,22 @@ $("go").onclick=async()=>{
  const text=$("txt").value.trim();if(!text)return alert("Опишите проблему");
  const ll=pin?pin.getLatLng():map.getCenter();
  const nearby=R.filter(r=>km(r.lat,r.lng,ll.lat,ll.lng)<.2).slice(0,8).map(r=>({id:r.id,text:r.text,category:r.cat}));
- $("go").disabled=true;$("out").innerHTML="<p>Анализируем…</p>";
+ $("go").disabled=true;$("res").innerHTML="<p>Анализируем…</p>";
  try{const o=await (await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,photo,nearby})})).json();
-   if(o.photo_matches_text===false){
-   $("out").innerHTML=`<div class="res" style="border-color:var(--hot)"><span class="tag crit">Заявление не принято</span>
-   <p><b>Оценка срочности:</b> 0/5</p>
-   <p><b>Причина:</b> фото не соответствует описанию. На снимке: ${o.photo_description||"не относится к проблеме"}.</p>
-   <p>Приложите фото, на котором видна заявленная проблема, и отправьте обращение снова.</p></div>`;
-   $("go").disabled=false;return;} const dup=o.duplicate_of?R.find(r=>r.id===o.duplicate_of):null;
-  R.push({id:"R"+Date.now(),cat:o.category,text,lat:ll.lat,lng:ll.lng,urg:o.urgency,dist:"Новое",days:0,dep:o.department});draw();
-  const m=L.circleMarker(ll,{radius:9,color:"#c8372d",fillOpacity:.8}).addTo(map);m.getElement()?.classList.add("pulse");
-  $("out").innerHTML=`<div class="res"><span class="tag ${["high","critical"].includes(o.criticality)?"crit":""}">${CN[o.category]}</span> срочность ${o.urgency}/5, ${o.criticality}
+  if(o.photo_matches_text===false){
+   $("res").innerHTML=`<div class="res" style="border-color:var(--hot)"><span class="tag crit">Заявление не принято</span><p><b>Оценка срочности:</b> 0/5</p>
+   <p><b>Причина:</b> фото не соответствует описанию. На снимке: ${esc(o.photo_description||"не относится к проблеме")}.</p>
+   <p>Приложите фото, на котором видна заявленная проблема, и отправьте обращение снова.</p></div>`;$("go").disabled=false;return}
+  const dup=o.duplicate_of?R.find(r=>r.id===o.duplicate_of):null;
+  const {report}=await api("/api/reports",{method:"POST",body:JSON.stringify({text,lat:ll.lat,lng:ll.lng,cat:o.category,urg:o.urgency,crit:o.criticality,dep:o.department,photo_description:o.photo_description,photo_matches_text:o.photo_matches_text})});
+  seen[report.id]=sig(report);saveSeen();if(pin){map.removeLayer(pin);pin=null}$("txt").value="";$("ph").value="";photo=null;await load();
+  const m=mk[report.id];m&&m.getElement()?.classList.add("pulse");
+  $("res").innerHTML=`<div class="res"><span class="tag ${["high","critical"].includes(o.criticality)?"crit":""}">${esc(CN[o.category])}</span> срочность ${o.urgency}/5, ${esc(o.criticality)}
   ${o.fallback?"<p><small>Автономный режим: ИИ недоступен</small></p>":""}
-  ${o.photo_description?`<p><b>Фото:</b> ${o.photo_description}${o.photo_matches_text===false?" ⚠ не совпадает с текстом":""}</p>`:""}
-  <p><b>Дубликат:</b> ${dup?`похоже на ${dup.id} («${dup.text}»), ${o.duplicate_reason||""}`:"не найден"}</p>
-  <p><b>Ведомство:</b> ${o.department}</p><p><b>Ответ жителю:</b> ${o.reply}</p></div>`;
- }catch(e){$("out").innerHTML="<p>Ошибка сети, повторите.</p>"}
+  ${o.photo_description?`<p><b>Фото:</b> ${esc(o.photo_description)}</p>`:""}
+  <p><b>Дубликат:</b> ${dup?`похоже на ${esc(dup.id)} («${esc(dup.text)}»), ${esc(o.duplicate_reason||"")}`:"не найден"}</p>
+  <p><b>Ведомство:</b> ${esc(o.department)}</p><p><b>Ответ жителю:</b> ${esc(o.reply)}</p></div>`;
+ }catch(e){$("res").innerHTML="<p class=\"err\">"+esc(e.message||"Ошибка сети, повторите.")+"</p>"}
  $("go").disabled=false};
+if(S)start();
 </script></body></html>
